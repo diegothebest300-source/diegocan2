@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
+OLLAMA_TAGS_URL = os.environ.get("OLLAMA_TAGS_URL", OLLAMA_URL.rsplit("/api/", 1)[0] + "/api/tags")
 MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
 DATA_DIR = Path(os.environ.get("DIEGOCAN2_HOME", Path.home() / ".diegocan2"))
 HISTORY_FILE = DATA_DIR / "history.json"
@@ -34,6 +35,20 @@ def ask_ollama(messages, model=MODEL, url=OLLAMA_URL):
     if not isinstance(content, str):
         raise ValueError("Ollama returned a reply in an unexpected format.")
     return content
+
+
+def list_ollama_models(url=OLLAMA_TAGS_URL):
+    """Return the names of models installed on the configured Ollama server."""
+    request = urllib.request.Request(url, method="GET")
+    with urllib.request.urlopen(request, timeout=10) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    models = result.get("models") if isinstance(result, dict) else None
+    if not isinstance(models, list):
+        raise ValueError("Ollama returned an unexpected model-list response.")
+    return [
+        item["name"] for item in models
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    ]
 
 
 def _valid_messages(value):
