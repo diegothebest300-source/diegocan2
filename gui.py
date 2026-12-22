@@ -41,6 +41,7 @@ def main():
     top = ttk.Frame(main_area)
     top.grid(row=0, column=0, sticky="ew", pady=(0, 8))
     ttk.Label(top, text=f"Model: {app.MODEL}").pack(side="left")
+    ttk.Button(top, text="Export chat", command=lambda: export_chat()).pack(side="right", padx=(8, 0))
     status = ttk.Label(top, text="Ready")
     status.pack(side="right")
 
@@ -84,6 +85,28 @@ def main():
                 add_message("You", item.get("content", ""))
             elif item.get("role") == "assistant":
                 add_message("DiegoCan2", item.get("content", ""))
+
+    def export_chat():
+        from tkinter import filedialog
+
+        chat_messages = [item for item in messages if item.get("role") in {"user", "assistant"}]
+        if not chat_messages:
+            messagebox.showinfo("Nothing to export", "Send a message before exporting this chat.")
+            return
+        destination = filedialog.asksaveasfilename(
+            title="Export DiegoCan2 conversation",
+            defaultextension=".md",
+            filetypes=[("Markdown files", "*.md"), ("Text files", "*.txt")],
+            initialfile="diegocan2-chat.md",
+        )
+        if not destination:
+            return
+        try:
+            app.export_conversation(chat_messages, destination)
+        except OSError as error:
+            messagebox.showerror("Export failed", str(error))
+        else:
+            status.configure(text="Chat exported")
 
     def new_chat():
         nonlocal messages, current_history_index
