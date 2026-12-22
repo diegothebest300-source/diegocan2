@@ -4,6 +4,7 @@ All notable changes to DiegoCan2 are documented here.
 
 ## Unreleased
 
+- Added a Windows CI check that parses the PowerShell installer, catching installer syntax errors before changes are merged.
 - Added a Setup help button with first-run Ollama installation and model-download steps; startup connection checks now avoid interrupting users with pop-up warnings.
 - Added a confirmation-protected option to delete a selected saved conversation from the desktop app.
 - Added tests for saved conversation deletion, including invalid indexes.
