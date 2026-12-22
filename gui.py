@@ -1,0 +1,186 @@
+"""Desktop chat window for DiegoCan2. Uses Python's built-in Tkinter."""
+
+import threading
+from datetime import datetime, timezone
+
+import app
+
+
+def main():
+    """Launch the DiegoCan2 desktop interface."""
+    import tkinter as tk
+    from tkinter import messagebox, scrolledtext, ttk
+
+    history = app.load_history()
+    messages = [{"role": "system", "content": app.SYSTEM_PROMPT}]
+    current_history_index = None
+    busy = False
+
+    root = tk.Tk()
+    root.title("DiegoCan2 — Local AI Assistant")
+    root.geometry("900x650")
+    root.minsize(620, 450)
+
+    root.columnconfigure(1, weight=1)
+    root.rowconfigure(0, weight=1)
+
+    sidebar = ttk.Frame(root, padding=10)
+    sidebar.grid(row=0, column=0, sticky="ns")
+    ttk.Label(sidebar, text="DiegoCan2", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+    ttk.Label(sidebar, text="Your local AI assistant").pack(anchor="w", pady=(0, 12))
+    ttk.Button(sidebar, text="＋ New chat", command=lambda: new_chat()).pack(fill="x")
+    ttk.Label(sidebar, text="Saved chats").pack(anchor="w", pady=(16, 5))
+    chat_list = tk.Listbox(sidebar, width=27, height=20, exportselection=False)
+    chat_list.pack(fill="both", expand=True)
+
+    main_area = ttk.Frame(root, padding=(0, 10, 10, 10))
+    main_area.grid(row=0, column=1, sticky="nsew")
+    main_area.columnconfigure(0, weight=1)
+    main_area.rowconfigure(1, weight=1)
+
+    top = ttk.Frame(main_area)
+    top.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+    ttk.Label(top, text=f"Model: {app.MODEL}").pack(side="left")
+    status = ttk.Label(top, text="Ready")
+    status.pack(side="right")
+
+    transcript = scrolledtext.ScrolledText(
+        main_area, wrap="word", state="disabled", font=("Segoe UI", 11),
+        padx=12, pady=12
+    )
+    transcript.grid(row=1, column=0, sticky="nsew")
+    transcript.tag_configure("you", foreground="#1769aa", font=("Segoe UI", 10, "bold"))
+    transcript.tag_configure("assistant", foreground="#16803c", font=("Segoe UI", 10, "bold"))
+    transcript.tag_configure("body", spacing3=10)
+
+    compose = ttk.Frame(main_area)
+    compose.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+    compose.columnconfigure(0, weight=1)
+    entry = tk.Text(compose, height=3, wrap="word", font=("Segoe UI", 10))
+    entry.grid(row=0, column=0, sticky="ew")
+    send_button = ttk.Button(compose, text="Send")
+    send_button.grid(row=0, column=1, padx=(8, 0), sticky="ns")
+
+    def add_message(who, content):
+        transcript.configure(state="normal")
+        tag = "you" if who == "You" else "assistant"
+        transcript.insert("end", who + "\n", tag)
+        transcript.insert("end", content.strip() + "\n\n", "body")
+        transcript.configure(state="disabled")
+        transcript.see("end")
+
+    def refresh_history():
+        chat_list.delete(0, "end")
+        for index, item in enumerate(history):
+            preview = item.get("preview", "Saved conversation").replace("\n", " ")
+            chat_list.insert("end", f"{index + 1}. {preview[:28]}")
+
+    def show_conversation(chat_messages):
+        transcript.configure(state="normal")
+        transcript.delete("1.0", "end")
+        transcript.configure(state="disabled")
+        for item in chat_messages:
+            if item.get("role") == "user":
+                add_message("You", item.get("content", ""))
+            elif item.get("role") == "assistant":
+                add_message("DiegoCan2", item.get("content", ""))
+
+    def new_chat():
+        nonlocal messages, current_history_index
+        if busy:
+            return
+        messages = [{"role": "system", "content": app.SYSTEM_PROMPT}]
+        current_history_index = None
+        show_conversation([])
+        status.configure(text="New chat")
+
+    def load_selected(event=None):
+        nonlocal messages, current_history_index
+        if busy:
+            return
+        selection = chat_list.curselection()
+        if not selection:
+            return
+        index = selection[0]
+        current_history_index = index
+        messages = [{"role": "system", "content": app.SYSTEM_PROMPT}] + history[index]["messages"]
+        show_conversation(history[index]["messages"])
+        status.configure(text="Saved chat loaded")
+
+    def finish_reply(user_text, answer=None, error=None):
+        nonlocal busy, history, current_history_index
+        busy = False
+        send_button.configure(state="normal")
+        entry.configure(state="normal")
+        if error:
+            messages.pop()
+            status.configure(text="Something went wrong")
+            messagebox.showerror(
+                "DiegoCan2 couldn't reply",
+                f"{error}\n\nMake sure Ollama is running and your model is installed."
+            )
+            return
+
+        messages.append({"role": "assistant", "content": answer})
+        add_message("DiegoCan2", answer)
+        saved_messages = messages[1:]
+        first_user_message = next(
+            (item["content"][:80] for item in saved_messages if item["role"] == "user"),
+            user_text[:80],
+        )
+        record = {
+            "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "preview": first_user_message,
+            "messages": saved_messages,
+        }
+        if current_history_index is None:
+            history.append(record)
+            history = history[-20:]
+            current_history_index = len(history) - 1
+        else:
+            history[current_history_index] = record
+        try:
+            app.save_history(history)
+            refresh_history()
+            if current_history_index is not None:
+                chat_list.selection_set(current_history_index)
+        except OSError as save_error:
+            messagebox.showwarning("Chat not saved", str(save_error))
+        status.configure(text="Ready")
+
+    def send_message(event=None):
+        nonlocal busy
+        if busy:
+            return "break"
+        user_text = entry.get("1.0", "end").strip()
+        if not user_text:
+            return "break"
+        entry.delete("1.0", "end")
+        messages.append({"role": "user", "content": user_text})
+        add_message("You", user_text)
+        busy = True
+        send_button.configure(state="disabled")
+        entry.configure(state="disabled")
+        status.configure(text="Thinking…")
+
+        def worker():
+            try:
+                answer = app.ask_ollama(messages)
+                root.after(0, lambda: finish_reply(user_text, answer=answer))
+            except Exception as error:
+                root.after(0, lambda error=error: finish_reply(user_text, error=str(error)))
+
+        threading.Thread(target=worker, daemon=True).start()
+        return "break"
+
+    send_button.configure(command=send_message)
+    entry.bind("<Control-Return>", send_message)
+    chat_list.bind("<<ListboxSelect>>", load_selected)
+    refresh_history()
+    add_message("DiegoCan2", "Hi! I'm ready. What would you like to talk about?")
+    root.protocol("WM_DELETE_WINDOW", root.destroy)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
