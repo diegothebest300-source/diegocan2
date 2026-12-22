@@ -45,10 +45,19 @@ def list_ollama_models(url=OLLAMA_TAGS_URL):
     models = result.get("models") if isinstance(result, dict) else None
     if not isinstance(models, list):
         raise ValueError("Ollama returned an unexpected model-list response.")
-    return [
-        item["name"] for item in models
-        if isinstance(item, dict) and isinstance(item.get("name"), str)
-    ]
+    names = []
+    seen = set()
+    for item in models:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name")
+        if not isinstance(name, str):
+            continue
+        name = name.strip()
+        if name and name not in seen:
+            names.append(name)
+            seen.add(name)
+    return names
 
 
 def _valid_messages(value):
