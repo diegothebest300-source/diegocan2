@@ -93,4 +93,8 @@ See [CHANGELOG.md](CHANGELOG.md) for a record of project changes.
 
 ## Project status
 
-DiegoCan2 is an early-stage project and does not yet have a numbered public release. The desktop app still needs hands-on testing on Windows 10 and 11. Please report issues with clear reproduction steps.
+DiegoCan2 is publicly available as an open-source repository. The developer has tested the desktop app on a Windows PC, and the developer reports that friends have installed it and provided positive feedback. This is early, informal user feedback; the project is still seeking broader adoption and ongoing community contributions. No numbered GitHub Release is currently published. Please report issues with clear reproduction steps.
+
+## Early tester feedback
+
+The developer reports that friends have installed DiegoCan2 and said it works well. This feedback is informal and has not been independently verified. If you try DiegoCan2, please share bugs and suggestions through the GitHub issue templates.
