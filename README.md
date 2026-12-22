@@ -101,7 +101,7 @@ The test suite uses Python's built-in `unittest` library. Ollama does not need t
 py -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs syntax checks and unit tests on Windows and Ubuntu for pushes to `main` and pull requests.
+GitHub Actions runs Python syntax checks and unit tests on Windows and Ubuntu for pushes to `main` and pull requests. On Windows, CI also checks the PowerShell installer for syntax errors.
 
 ## Privacy and safety
 
