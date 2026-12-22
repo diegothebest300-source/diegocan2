@@ -94,6 +94,25 @@ class HistoryTests(unittest.TestCase):
             app.save_history(history, path)
             self.assertEqual(app.load_history(path), history)
 
+    def test_delete_saved_chat_removes_only_selected_conversation(self):
+        history = [
+            {"preview": "First", "messages": [{"role": "user", "content": "1"}]},
+            {"preview": "Second", "messages": [{"role": "user", "content": "2"}]},
+            {"preview": "Third", "messages": [{"role": "user", "content": "3"}]},
+        ]
+        updated = app.delete_saved_chat(history, 1)
+        self.assertEqual([item["preview"] for item in updated], ["First", "Third"])
+        self.assertEqual(len(history), 3)
+
+    def test_delete_saved_chat_rejects_invalid_index(self):
+        history = [{"messages": [{"role": "user", "content": "Hello"}]}]
+        with self.assertRaises(IndexError):
+            app.delete_saved_chat(history, 1)
+        with self.assertRaises(IndexError):
+            app.delete_saved_chat(history, -1)
+        with self.assertRaises(TypeError):
+            app.delete_saved_chat(history, True)
+
     def test_history_is_limited_to_twenty_conversations(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "history.json"
