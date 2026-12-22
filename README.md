@@ -1,10 +1,10 @@
 # DiegoCan2 — Your Local AI Assistant
 
-A beginner-friendly terminal AI assistant for Windows, powered by [Ollama](https://ollama.com/) and a model running locally on your computer.
+A beginner-friendly desktop and terminal AI assistant for Windows, powered by [Ollama](https://ollama.com/) and a model running locally on your computer.
 
 ## Features
 
-- Chat with a locally hosted Ollama model.
+- Chat with a locally hosted Ollama model in a desktop window or terminal.\n- Use the built-in Windows launcher to open the desktop app.
 - Keep conversation context while the program is running.
 - Automatically save up to 20 conversations locally between runs.
 - Browse saved chats with `/history` and reopen one with `/load NUMBER`.
