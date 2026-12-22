@@ -60,3 +60,10 @@ class HistoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+\n\nclass DesktopAppTests(unittest.TestCase):
+    def test_desktop_module_can_be_imported_without_starting_window(self):
+        import gui
+        self.assertTrue(callable(gui.main))
+
+
+if __name__ == "__main__":\n    unittest.main()\n
