@@ -17,6 +17,14 @@ if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
+$pythonCheck = & py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Python 3.10 or newer was not found. Install a current Python 3 release, then run this installer again." -ForegroundColor Yellow
+    Start-Process "https://www.python.org/downloads/"
+    Read-Host "Press Enter to close"
+    exit 1
+}
+
 if (-not (Test-Path (Join-Path $sourceDir "gui.py")) -or -not (Test-Path (Join-Path $sourceDir "app.py"))) {
     throw "The installer could not find gui.py and app.py. Extract the complete DiegoCan2 ZIP before running this file."
 }
