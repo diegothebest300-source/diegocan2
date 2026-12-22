@@ -77,7 +77,7 @@ py gui.py
 
 ## Desktop app
 
-The Windows installer checks for Python, copies the app into your local Programs folder, and creates Desktop and Start Menu shortcuts. It does not silently download AI models or install software. If Ollama is missing, it opens the official Ollama download page. The desktop window includes a message area, Send button, saved-chat list, New Chat button, Copy last reply, and Export chat options. Use **Refresh models** to find models already installed in Ollama, then select one from the model list before sending a message. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
+The Windows installer checks for Python, copies the app into your local Programs folder, and creates Desktop and Start Menu shortcuts. It does not silently download AI models or install software. If Ollama is missing, it opens the official Ollama download page. The desktop window includes a message area, Send button, saved-chat list, New Chat button, Copy last reply, and Export chat options. Use **Setup help** for first-time Ollama instructions. Use **Refresh models** to find models already installed in Ollama, then select one from the model list before sending a message. Startup checks do not interrupt you with pop-up errors; use Refresh models for a detailed warning when troubleshooting. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
 
 ## Terminal commands
 
