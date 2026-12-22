@@ -9,6 +9,8 @@ A beginner-friendly desktop and terminal AI assistant for Windows, powered by [O
 - Keep conversation context while the program is running.
 - Automatically save up to 20 conversations locally between runs.
 - Browse saved chats with `/history` and reopen one with `/load NUMBER`.
+- Export desktop conversations as portable Markdown files.
+- Save chat history safely using an atomic file replacement, and ignore malformed history entries.
 - Start a fresh chat with `/new` or `/reset`.
 - Use `/help` and `/exit` commands.
 - Configure the model with the `OLLAMA_MODEL` environment variable.
@@ -51,7 +53,7 @@ python app.py
 
 ## Desktop app
 
-The desktop window includes a message area, send button, saved-chat list, and a new-chat button. Press Ctrl+Enter to send a message. It uses Python's built-in Tkinter library, so no extra Python package is required.
+The desktop window includes a message area, send button, saved-chat list, a new-chat button, and an Export chat option. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. It uses Python's built-in Tkinter library, so no extra Python package is required.
 
 ## Terminal commands
 
