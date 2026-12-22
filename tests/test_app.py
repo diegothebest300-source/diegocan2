@@ -54,8 +54,40 @@ class HistoryTests(unittest.TestCase):
     def test_history_is_limited_to_twenty_conversations(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "history.json"
-            app.save_history([{"preview": str(i)} for i in range(25)], path)
+            app.save_history([
+                {"preview": str(i), "messages": [{"role": "user", "content": str(i)}]}
+                for i in range(25)
+            ], path)
             self.assertEqual(len(app.load_history(path)), 20)
+
+    def test_invalid_history_entries_are_ignored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "history.json"
+            path.write_text(json.dumps([
+                None,
+                {"messages": "not a list"},
+                {"preview": "Good chat", "messages": [
+                    {"role": "user", "content": "Hello"},
+                    {"role": "system", "content": "Ignore this role"},
+                    {"role": "assistant", "content": "Hi"},
+                ]},
+            ]), encoding="utf-8")
+            loaded = app.load_history(path)
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual([m["role"] for m in loaded[0]["messages"]], ["user", "assistant"])
+
+    def test_export_conversation_writes_markdown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "chat.md"
+            app.export_conversation([
+                {"role": "user", "content": "How are you?"},
+                {"role": "assistant", "content": "I'm doing well."},
+            ], path)
+            exported = path.read_text(encoding="utf-8")
+            self.assertIn("## You", exported)
+            self.assertIn("How are you?", exported)
+            self.assertIn("## DiegoCan2", exported)
+            self.assertIn("I'm doing well.", exported)
 
 
 class DesktopAppTests(unittest.TestCase):
