@@ -1,6 +1,7 @@
 # DiegoCan2 — Your Local AI Assistant
 
 [![Tests](https://github.com/diegothebest300-source/diegocan2/actions/workflows/tests.yml/badge.svg)](https://github.com/diegothebest300-source/diegocan2/actions/workflows/tests.yml)
+[![Windows build](https://github.com/diegothebest300-source/diegocan2/actions/workflows/windows-build.yml/badge.svg)](https://github.com/diegothebest300-source/diegocan2/actions/workflows/windows-build.yml)
 [![Latest release](https://img.shields.io/github/v/release/diegothebest300-source/diegocan2)](https://github.com/diegothebest300-source/diegocan2/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -78,6 +79,12 @@ py gui.py
 ## Desktop app
 
 The Windows installer checks that Python 3.10 or newer is available, copies the app into your local Programs folder, and creates Desktop and Start Menu shortcuts. It does not silently download AI models or install software. If Ollama is missing, it opens the official Ollama download page. The desktop window includes a message area, Send button, saved-chat list, New Chat button, Copy last reply, and Export chat options. Use **Setup help** for first-time Ollama instructions. Use **Refresh models** to find models already installed in Ollama, then select one from the model list before sending a message. Startup checks do not interrupt you with pop-up errors; use Refresh models for a detailed warning when troubleshooting. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
+
+### Portable Windows executable
+
+A Windows desktop build can be created automatically by the **Windows desktop build** workflow. Open its [Actions page](https://github.com/diegothebest300-source/diegocan2/actions/workflows/windows-build.yml), choose **Run workflow**, and download the `DiegoCan2-Windows` artifact when the run succeeds. Version tags beginning with `v` also publish the executable and ZIP package to a GitHub Release.
+
+The portable build removes the need to install Python separately. **Ollama and an AI model are still required**; they are not bundled in the executable. Read `START-HERE.txt` in the ZIP before launching it. The first build must pass GitHub Actions and be tested on a clean Windows computer before being described as a verified release.
 
 ## Terminal commands
 
