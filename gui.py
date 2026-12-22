@@ -45,6 +45,7 @@ def main():
     ttk.Label(sidebar, text="DiegoCan2", font=("Segoe UI", 16, "bold")).pack(anchor="w")
     ttk.Label(sidebar, text="Your local AI assistant").pack(anchor="w", pady=(0, 12))
     ttk.Button(sidebar, text="＋ New chat", command=lambda: new_chat()).pack(fill="x")
+    ttk.Button(sidebar, text="Delete selected chat", command=lambda: delete_selected_chat()).pack(fill="x", pady=(5, 0))
     ttk.Label(sidebar, text="Saved chats").pack(anchor="w", pady=(16, 5))
     chat_list = tk.Listbox(sidebar, width=27, height=20, exportselection=False)
     chat_list.pack(fill="both", expand=True)
@@ -195,6 +196,42 @@ def main():
         current_history_index = None
         show_conversation([])
         status.configure(text="New chat")
+
+    def delete_selected_chat():
+        nonlocal history, messages, current_history_index
+        if busy:
+            return
+        selection = chat_list.curselection()
+        if not selection:
+            messagebox.showinfo("Select a chat", "Choose a saved chat to delete first.")
+            return
+        index = selection[0]
+        preview = history[index].get("preview", "this conversation")
+        if not messagebox.askyesno(
+            "Delete saved chat?",
+            f"Delete '{preview}' from this computer? This cannot be undone.",
+        ):
+            return
+        try:
+            updated_history = app.delete_saved_chat(history, index)
+            app.save_history(updated_history)
+        except (OSError, IndexError, TypeError) as error:
+            messagebox.showerror("Couldn't delete chat", str(error))
+            return
+
+        history = updated_history
+        if current_history_index == index:
+            messages = [{"role": "system", "content": app.SYSTEM_PROMPT}]
+            current_history_index = None
+            show_conversation([])
+        elif current_history_index is not None and current_history_index > index:
+            current_history_index -= 1
+
+        refresh_history()
+        if history:
+            next_selection = min(index, len(history) - 1)
+            chat_list.selection_set(next_selection)
+        status.configure(text="Saved chat deleted")
 
     def load_selected(event=None):
         nonlocal messages, current_history_index
