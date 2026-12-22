@@ -2,6 +2,10 @@
 
 All notable changes to DiegoCan2 are documented here.
 
+## Unreleased
+
+- Added a Copy last reply button to the desktop app. It is enabled when the current conversation has an assistant reply and copies that reply to the clipboard.
+
 ## [1.0.0] — 2026-12-22
 
 First public release.
