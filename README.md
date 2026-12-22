@@ -16,7 +16,7 @@ Local AI tools can be confusing when you're getting started. DiegoCan2 aims to m
 - Use the built-in Windows launcher to open the desktop app.
 - Keep conversation context while the program is running.
 - Automatically save up to 20 conversations locally between runs.
-- Browse saved chats in the desktop app or with `/history`; reopen terminal chats with `/load NUMBER`.
+- Browse, reopen, and delete saved chats in the desktop app; use `/history` and `/load NUMBER` in the terminal.
 - Copy the latest assistant reply to your clipboard with one click.
 - Export desktop conversations as portable Markdown files.
 - Start a fresh chat with the New Chat button or `/new` / `/reset`.
