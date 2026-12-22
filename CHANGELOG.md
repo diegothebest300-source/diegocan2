@@ -4,6 +4,8 @@ All notable changes to DiegoCan2 are documented here.
 
 ## Unreleased
 
+- Added a confirmation-protected option to delete a selected saved conversation from the desktop app.
+- Added tests for saved conversation deletion, including invalid indexes.
 - Restore a message in the desktop input when Ollama fails, and keep the visible transcript consistent with the actual conversation context.
 - Added a Copy last reply button to the desktop app. It is enabled when the current conversation has an assistant reply and copies that reply to the clipboard.
 
