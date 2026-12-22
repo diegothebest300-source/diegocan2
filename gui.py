@@ -216,11 +216,16 @@ def main():
         entry.configure(state="normal")
         if error:
             messages.pop()
-            status.configure(text="Something went wrong")
+            # Keep the visible transcript consistent with the context sent to Ollama.
+            show_conversation(messages[1:])
+            entry.insert("1.0", user_text)
+            status.configure(text="Message restored — ready to retry")
             messagebox.showerror(
                 "DiegoCan2 couldn't reply",
-                f"{error}\n\nMake sure Ollama is running and your model is installed."
+                f"{error}\n\nYour message has been restored so you can retry. "
+                "Make sure Ollama is running and your model is installed."
             )
+            entry.focus_set()
             return
 
         messages.append({"role": "assistant", "content": answer})
