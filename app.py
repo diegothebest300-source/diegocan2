@@ -62,6 +62,7 @@ def main():
 
     history = load_history()
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    current_history_index = None
     print(f"Loaded {len(history)} saved conversation(s). Use /history to browse them.\n")
 
     while True:
@@ -82,6 +83,7 @@ def main():
             continue
         if command in {"/new", "/reset"}:
             messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+            current_history_index = None
             print("Started a fresh conversation. Previous chats remain saved.\n")
             continue
         if command == "/history":
@@ -103,6 +105,7 @@ def main():
                 print("That conversation number does not exist.\n")
                 continue
             messages = [{"role": "system", "content": SYSTEM_PROMPT}] + history[index]["messages"]
+            current_history_index = index
             print("Conversation loaded.\n")
             continue
 
@@ -124,12 +127,20 @@ def main():
 
         messages.append({"role": "assistant", "content": answer})
         saved_messages = messages[1:]
-        history.append({
+        record = {
             "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "preview": user_text[:80],
+            "preview": next(
+                (item["content"][:80] for item in saved_messages if item["role"] == "user"),
+                "Conversation",
+            ),
             "messages": saved_messages,
-        })
-        history = history[-20:]
+        }
+        if current_history_index is None:
+            history.append(record)
+            history = history[-20:]
+            current_history_index = len(history) - 1
+        else:
+            history[current_history_index] = record
         try:
             save_history(history)
         except OSError as error:
