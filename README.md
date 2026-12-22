@@ -115,6 +115,17 @@ This starter app does not ask for passwords or API keys. Never commit credential
 
 Bug reports, documentation improvements, and tested code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the GitHub templates for [bug reports](https://github.com/diegothebest300-source/diegocan2/issues/new?template=bug_report.md) and [feature requests](https://github.com/diegothebest300-source/diegocan2/issues/new?template=feature_request.md).
 
+## Help improve DiegoCan2
+
+The project is actively seeking practical feedback from people who try it. If you use DiegoCan2, consider reporting what worked, what confused you, and which Ollama model and Windows/Python versions you tested. Please share only information you have permission to share.
+
+- [Suggest an improvement](https://github.com/diegothebest300-source/diegocan2/issues/new?template=feature_request.md)
+- [Report a reproducible bug](https://github.com/diegothebest300-source/diegocan2/issues/new?template=bug_report.md)
+- [Read the project roadmap](ROADMAP.md)
+- [Contribute code or documentation](CONTRIBUTING.md)
+
+Small contributions count: clear setup feedback, documentation corrections, and focused tests are valuable.
+
 ## Project links
 
 - [Latest release](https://github.com/diegothebest300-source/diegocan2/releases/latest)
