@@ -51,6 +51,26 @@ class OllamaModelTests(unittest.TestCase):
         self.assertEqual(mock_urlopen.call_args.args[0].get_method(), "GET")
 
     @patch("app.urllib.request.urlopen")
+    def test_ignores_empty_and_duplicate_model_names(self, mock_urlopen):
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "models": [
+                {"name": "qwen2.5:3b"},
+                {"name": ""},
+                {"name": "   "},
+                {"name": "qwen2.5:3b"},
+                {"name": 123},
+                None,
+                {"name": "llama3.2:3b"},
+            ]
+        }).encode("utf-8")
+        mock_urlopen.return_value = response
+        self.assertEqual(
+            app.list_ollama_models("http://localhost:11434/api/tags"),
+            ["qwen2.5:3b", "llama3.2:3b"],
+        )
+
+    @patch("app.urllib.request.urlopen")
     def test_rejects_unexpected_model_list(self, mock_urlopen):
         response = MagicMock()
         response.__enter__.return_value.read.return_value = b'{"unexpected": true}'
