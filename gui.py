@@ -40,7 +40,14 @@ def main():
 
     top = ttk.Frame(main_area)
     top.grid(row=0, column=0, sticky="ew", pady=(0, 8))
-    ttk.Label(top, text=f"Model: {app.MODEL}").pack(side="left")
+    ttk.Label(top, text="Model:").pack(side="left")
+    model_var = tk.StringVar(value=app.MODEL)
+    model_picker = ttk.Combobox(
+        top, textvariable=model_var, values=[app.MODEL], width=20, state="readonly"
+    )
+    model_picker.pack(side="left", padx=(5, 6))
+    refresh_button = ttk.Button(top, text="Refresh models")
+    refresh_button.pack(side="left")
     ttk.Button(top, text="Export chat", command=lambda: export_chat()).pack(side="right", padx=(8, 0))
     status = ttk.Label(top, text="Ready")
     status.pack(side="right")
@@ -61,6 +68,42 @@ def main():
     entry.grid(row=0, column=0, sticky="ew")
     send_button = ttk.Button(compose, text="Send")
     send_button.grid(row=0, column=1, padx=(8, 0), sticky="ns")
+
+    def refresh_models():
+        refresh_button.configure(state="disabled")
+        status.configure(text="Checking Ollama…")
+
+        def worker():
+            try:
+                models = app.list_ollama_models()
+                root.after(0, lambda: finish_model_refresh(models=models))
+            except Exception as error:
+                root.after(0, lambda error=error: finish_model_refresh(error=str(error)))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def finish_model_refresh(models=None, error=None):
+        refresh_button.configure(state="normal")
+        if error:
+            status.configure(text="Ollama unavailable")
+            messagebox.showwarning(
+                "Couldn't load models",
+                "DiegoCan2 couldn't get the installed models from Ollama. "
+                "Make sure Ollama is running, then try Refresh models again.\n\n" + error,
+            )
+            return
+        if not models:
+            model_picker.configure(values=[])
+            status.configure(text="No models installed")
+            messagebox.showinfo(
+                "No Ollama models found",
+                "Install a model in Ollama, then click Refresh models.",
+            )
+            return
+        model_picker.configure(values=models)
+        if model_var.get() not in models:
+            model_var.set(models[0])
+        status.configure(text=f"Found {len(models)} model(s)")
 
     def add_message(who, content):
         transcript.configure(state="normal")
@@ -188,7 +231,7 @@ def main():
 
         def worker():
             try:
-                answer = app.ask_ollama(messages)
+                answer = app.ask_ollama(messages, model=model_var.get().strip() or app.MODEL)
                 root.after(0, lambda: finish_reply(user_text, answer=answer))
             except Exception as error:
                 root.after(0, lambda error=error: finish_reply(user_text, error=str(error)))
@@ -197,10 +240,12 @@ def main():
         return "break"
 
     send_button.configure(command=send_message)
+    refresh_button.configure(command=refresh_models)
     entry.bind("<Control-Return>", send_message)
     chat_list.bind("<<ListboxSelect>>", load_selected)
     refresh_history()
     add_message("DiegoCan2", "Hi! I'm ready. What would you like to talk about?")
+    refresh_models()
     root.protocol("WM_DELETE_WINDOW", root.destroy)
     root.mainloop()
 
