@@ -17,6 +17,22 @@ def main():
     busy = False
 
     root = tk.Tk()
+    closing = threading.Event()
+
+    def post_to_ui(callback):
+        """Safely schedule a UI callback unless the window is closing."""
+        if closing.is_set():
+            return
+        try:
+            root.after(0, callback)
+        except (RuntimeError, tk.TclError):
+            # The Tk event loop may already be shutting down.
+            pass
+
+    def close_app():
+        closing.set()
+        root.destroy()
+
     root.title("DiegoCan2 — Local AI Assistant")
     root.geometry("900x650")
     root.minsize(620, 450)
@@ -78,9 +94,9 @@ def main():
         def worker():
             try:
                 models = app.list_ollama_models()
-                root.after(0, lambda: finish_model_refresh(models=models))
+                post_to_ui(lambda: finish_model_refresh(models=models))
             except Exception as error:
-                root.after(0, lambda error=error: finish_model_refresh(error=str(error)))
+                post_to_ui(lambda error=error: finish_model_refresh(error=str(error)))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -253,9 +269,9 @@ def main():
         def worker():
             try:
                 answer = app.ask_ollama(messages, model=model_var.get().strip() or app.MODEL)
-                root.after(0, lambda: finish_reply(user_text, answer=answer))
+                post_to_ui(lambda: finish_reply(user_text, answer=answer))
             except Exception as error:
-                root.after(0, lambda error=error: finish_reply(user_text, error=str(error)))
+                post_to_ui(lambda error=error: finish_reply(user_text, error=str(error)))
 
         threading.Thread(target=worker, daemon=True).start()
         return "break"
@@ -268,7 +284,7 @@ def main():
     refresh_history()
     add_message("DiegoCan2", "Hi! I'm ready. What would you like to talk about?")
     refresh_models()
-    root.protocol("WM_DELETE_WINDOW", root.destroy)
+    root.protocol("WM_DELETE_WINDOW", close_app)
     root.mainloop()
 
 
