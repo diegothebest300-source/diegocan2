@@ -1,12 +1,16 @@
-"""A simple terminal chat assistant powered by a local Ollama model."""
+"""A local chat assistant powered by Ollama, with saved conversation history."""
 
 import json
 import os
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
 MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
+DATA_DIR = Path(os.environ.get("DIEGOCAN2_HOME", Path.home() / ".diegocan2"))
+HISTORY_FILE = DATA_DIR / "history.json"
 SYSTEM_PROMPT = (
     "You are DiegoCan2, a friendly, helpful AI assistant. "
     "Explain things clearly and be encouraging to beginners."
@@ -20,29 +24,45 @@ def ask_ollama(messages, model=MODEL, url=OLLAMA_URL):
         "messages": messages,
         "stream": False,
     }).encode("utf-8")
-
     request = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
+        url, data=payload, headers={"Content-Type": "application/json"}, method="POST"
     )
-
     with urllib.request.urlopen(request, timeout=120) as response:
         result = json.loads(response.read().decode("utf-8"))
-
     try:
         return result["message"]["content"]
     except (KeyError, TypeError) as error:
         raise ValueError("Ollama returned an unexpected response.") from error
 
 
+def load_history(path=HISTORY_FILE):
+    """Load saved conversations. A missing history file is a normal first run."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except FileNotFoundError:
+        return []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def save_history(history, path=HISTORY_FILE):
+    """Save the most recent 20 conversations locally."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(history[-20:], ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
 def main():
     print("\nDiegoCan2 — Local AI Assistant")
     print(f"Model: {MODEL}")
-    print("Type /reset to clear chat, /help for commands, or /exit to quit.\n")
+    print("Type /help for commands or /exit to quit. Chats are saved on this computer.\n")
 
+    history = load_history()
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    print(f"Loaded {len(history)} saved conversation(s). Use /history to browse them.\n")
 
     while True:
         try:
@@ -53,19 +73,40 @@ def main():
 
         if not user_text:
             continue
-        if user_text.lower() in {"/exit", "/quit"}:
+        command = user_text.split(maxsplit=1)[0].lower()
+        if command in {"/exit", "/quit"}:
             print("Goodbye!")
             break
-        if user_text.lower() == "/help":
-            print("Commands: /help, /reset, /exit\n")
+        if command == "/help":
+            print("Commands: /help, /new, /reset, /history, /load NUMBER, /exit\n")
             continue
-        if user_text.lower() == "/reset":
-            messages = messages[:1]
-            print("Chat cleared.\n")
+        if command in {"/new", "/reset"}:
+            messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+            print("Started a fresh conversation. Previous chats remain saved.\n")
+            continue
+        if command == "/history":
+            if not history:
+                print("No saved conversations yet.\n")
+            else:
+                for index, chat in enumerate(history, start=1):
+                    print(f"{index}. {chat.get('saved_at', 'Unknown date')} — "
+                          f"{chat.get('preview', 'Conversation')}")
+                print()
+            continue
+        if command == "/load":
+            parts = user_text.split(maxsplit=1)
+            if len(parts) != 2 or not parts[1].isdigit():
+                print("Usage: /load NUMBER (see /history)\n")
+                continue
+            index = int(parts[1]) - 1
+            if index < 0 or index >= len(history):
+                print("That conversation number does not exist.\n")
+                continue
+            messages = [{"role": "system", "content": SYSTEM_PROMPT}] + history[index]["messages"]
+            print("Conversation loaded.\n")
             continue
 
         messages.append({"role": "user", "content": user_text})
-
         try:
             answer = ask_ollama(messages)
         except urllib.error.HTTPError as error:
@@ -74,10 +115,7 @@ def main():
             continue
         except (urllib.error.URLError, TimeoutError):
             messages.pop()
-            print(
-                "\nI couldn't reach Ollama. Make sure it is installed and running, "
-                "then try again.\n"
-            )
+            print("\nI couldn't reach Ollama. Make sure it is installed and running, then try again.\n")
             continue
         except (ValueError, json.JSONDecodeError) as error:
             messages.pop()
@@ -85,6 +123,17 @@ def main():
             continue
 
         messages.append({"role": "assistant", "content": answer})
+        saved_messages = messages[1:]
+        history.append({
+            "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "preview": user_text[:80],
+            "messages": saved_messages,
+        })
+        history = history[-20:]
+        try:
+            save_history(history)
+        except OSError as error:
+            print(f"\nWarning: couldn't save chat history: {error}\n")
         print(f"\nDiegoCan2: {answer}\n")
 
 
