@@ -1,4 +1,4 @@
-"""Tests for DiegoCan2's Ollama integration and local history."""
+"""Tests for DiegoCan2's Ollama integration, history, and desktop entry point."""
 
 import json
 import tempfile
@@ -58,12 +58,11 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(len(app.load_history(path)), 20)
 
 
-if __name__ == "__main__":
-    unittest.main()
-\n\nclass DesktopAppTests(unittest.TestCase):
-    def test_desktop_module_can_be_imported_without_starting_window(self):
+class DesktopAppTests(unittest.TestCase):
+    def test_desktop_module_imports_without_opening_a_window(self):
         import gui
         self.assertTrue(callable(gui.main))
 
 
-if __name__ == "__main__":\n    unittest.main()\n
+if __name__ == "__main__":
+    unittest.main()
