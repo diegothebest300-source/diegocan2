@@ -4,6 +4,7 @@ All notable changes to DiegoCan2 are documented here.
 
 ## Unreleased
 
+- Restore a message in the desktop input when Ollama fails, and keep the visible transcript consistent with the actual conversation context.
 - Added a Copy last reply button to the desktop app. It is enabled when the current conversation has an assistant reply and copies that reply to the clipboard.
 
 ## [1.0.0] — 2026-12-22
