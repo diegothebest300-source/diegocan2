@@ -4,7 +4,8 @@ A beginner-friendly desktop and terminal AI assistant for Windows, powered by [O
 
 ## Features
 
-- Chat with a locally hosted Ollama model in a desktop window or terminal.\n- Use the built-in Windows launcher to open the desktop app.
+- Chat with a locally hosted Ollama model in a desktop window or terminal.
+- Use the built-in Windows launcher to open the desktop app.
 - Keep conversation context while the program is running.
 - Automatically save up to 20 conversations locally between runs.
 - Browse saved chats with `/history` and reopen one with `/load NUMBER`.
@@ -29,12 +30,10 @@ A beginner-friendly desktop and terminal AI assistant for Windows, powered by [O
    ollama pull qwen2.5:3b
    ```
 
-3. Clone or download this repository and open PowerShell in its folder.
-4. Start the assistant:
+3. Download or clone this repository and open its folder.
+4. Double-click `Start-DiegoCan2.bat` to open the desktop app.
 
-   ```powershell
-   python app.py
-   ```
+You can also run `py gui.py` in PowerShell. To use the terminal version, run `py app.py`.
 
 To use another model:
 
@@ -50,7 +49,11 @@ $env:OLLAMA_URL="http://localhost:11434/api/chat"
 python app.py
 ```
 
-## Commands
+## Desktop app
+
+The desktop window includes a message area, send button, saved-chat list, and a new-chat button. Press Ctrl+Enter to send a message. It uses Python's built-in Tkinter library, so no extra Python package is required.
+
+## Terminal commands
 
 | Command | Action |
 | --- | --- |
@@ -74,7 +77,9 @@ GitHub Actions runs these tests automatically on pushes to `main` and pull reque
 
 DiegoCan2 sends prompts to the Ollama service configured by `OLLAMA_URL`. With the default configuration, that service runs on your own computer at `localhost`. If you change the endpoint, your messages will be sent to that endpoint.
 
-Conversation history is stored in a local JSON file at `~/.diegocan2/history.json` (or the path set by `DIEGOCAN2_HOME`). It is not encrypted, so use this feature only on a computer account you trust. The app keeps up to 20 conversations. Delete that file to erase saved chats.\n\nThis starter app does not ask for passwords or API keys. Never commit credentials, private tokens, or personal data to GitHub. See [SECURITY.md](SECURITY.md).
+Conversation history is stored in a local JSON file at `~/.diegocan2/history.json` (or the path set by `DIEGOCAN2_HOME`). It is not encrypted, so use this feature only on a computer account you trust. The app keeps up to 20 conversations. Delete that file to erase saved chats.
+
+This starter app does not ask for passwords or API keys. Never commit credentials, private tokens, or personal data to GitHub. See [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
