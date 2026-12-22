@@ -44,7 +44,7 @@ class HistoryTests(unittest.TestCase):
     def test_save_and_load_history(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "nested" / "history.json"
-            history = [{"preview": "Hello", "messages": [
+            history = [{"saved_at": "2026-12-22T00:00:00+00:00", "preview": "Hello", "messages": [
                 {"role": "user", "content": "Hello"},
                 {"role": "assistant", "content": "Hi"},
             ]}]
