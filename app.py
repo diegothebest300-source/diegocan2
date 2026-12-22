@@ -98,6 +98,17 @@ def load_history(path=HISTORY_FILE):
     return history[-MAX_SAVED_CHATS:]
 
 
+def delete_saved_chat(history, index):
+    """Return a copy of history without the conversation at index."""
+    if not isinstance(index, int) or isinstance(index, bool):
+        raise TypeError("Conversation index must be an integer.")
+    if index < 0 or index >= len(history):
+        raise IndexError("Conversation does not exist.")
+    updated = list(history)
+    del updated[index]
+    return updated
+
+
 def save_history(history, path=HISTORY_FILE):
     """Atomically save the most recent conversations to the local history file."""
     target = Path(path)
