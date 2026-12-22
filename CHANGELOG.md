@@ -4,6 +4,7 @@ All notable changes to DiegoCan2 are documented here.
 
 ## Unreleased
 
+- Added a GitHub Actions workflow to package the desktop app as a Windows executable and ZIP, with optional automatic attachment to version-tagged releases.
 - Improved installer preflight checks: installation now stops with clear guidance when Python 3.10 or newer is unavailable.
 - Added a Windows CI check that parses the PowerShell installer, catching installer syntax errors before changes are merged.
 - Added a Setup help button with first-run Ollama installation and model-download steps; startup connection checks now avoid interrupting users with pop-up warnings.
