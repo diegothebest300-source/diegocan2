@@ -117,7 +117,7 @@ class HistoryTests(unittest.TestCase):
     def test_invalid_utf8_history_returns_empty_list(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "history.json"
-            path.write_bytes(b"\\xff\\xfe\\xfa")
+            path.write_bytes(b"\xff\xfe\xfa")
             self.assertEqual(app.load_history(path), [])
 
     def test_export_conversation_writes_markdown(self):
