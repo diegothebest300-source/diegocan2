@@ -21,6 +21,7 @@ Local AI tools can be confusing when you're getting started. DiegoCan2 aims to m
 - Start a fresh chat with the New Chat button or `/new` / `/reset`.
 - Configure the model with the `OLLAMA_MODEL` environment variable.
 - Configure the Ollama endpoint with `OLLAMA_URL`.
+- Discover installed Ollama models and switch models directly from the desktop app.
 - No cloud account, paid API key, or third-party Python package is required.
 
 ## Requirements
@@ -74,7 +75,7 @@ py gui.py
 
 ## Desktop app
 
-The desktop window includes a message area, Send button, saved-chat list, New Chat button, and Export chat option. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
+The desktop window includes a message area, Send button, saved-chat list, New Chat button, and Export chat option. Use **Refresh models** to find models already installed in Ollama, then select one from the model list before sending a message. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
 
 ## Terminal commands
 
