@@ -6,7 +6,10 @@ A beginner-friendly terminal AI assistant for Windows, powered by [Ollama](https
 
 - Chat with a locally hosted Ollama model.
 - Keep conversation context while the program is running.
-- Use `/help`, `/reset`, and `/exit` commands.
+- Automatically save up to 20 conversations locally between runs.
+- Browse saved chats with `/history` and reopen one with `/load NUMBER`.
+- Start a fresh chat with `/new` or `/reset`.
+- Use `/help` and `/exit` commands.
 - Configure the model with the `OLLAMA_MODEL` environment variable.
 - Configure the Ollama endpoint with `OLLAMA_URL`.
 - No cloud account, paid API key, or third-party Python package is required.
@@ -52,7 +55,9 @@ python app.py
 | Command | Action |
 | --- | --- |
 | `/help` | Show available commands |
-| `/reset` | Clear the current conversation |
+| `/new` or `/reset` | Start a fresh conversation (saved chats remain available) |
+| `/history` | List saved conversations |
+| `/load NUMBER` | Load a conversation from the history list |
 | `/exit` or `/quit` | Exit the assistant |
 
 ## Run tests
@@ -69,7 +74,7 @@ GitHub Actions runs these tests automatically on pushes to `main` and pull reque
 
 DiegoCan2 sends prompts to the Ollama service configured by `OLLAMA_URL`. With the default configuration, that service runs on your own computer at `localhost`. If you change the endpoint, your messages will be sent to that endpoint.
 
-This starter app does not ask for passwords or API keys. Never commit credentials, private tokens, or personal data to GitHub. See [SECURITY.md](SECURITY.md).
+Conversation history is stored in a local JSON file at `~/.diegocan2/history.json` (or the path set by `DIEGOCAN2_HOME`). It is not encrypted, so use this feature only on a computer account you trust. The app keeps up to 20 conversations. Delete that file to erase saved chats.\n\nThis starter app does not ask for passwords or API keys. Never commit credentials, private tokens, or personal data to GitHub. See [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
