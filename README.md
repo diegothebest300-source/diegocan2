@@ -1,57 +1,80 @@
 # DiegoCan2 — Your Local AI Assistant
 
-A beginner-friendly AI assistant that runs on your Windows PC using [Ollama](https://ollama.com/) and a local language model.
+A beginner-friendly terminal AI assistant for Windows, powered by [Ollama](https://ollama.com/) and a model running locally on your computer.
 
-## What it does
+## Features
 
-- Lets you chat with an AI from your computer.
-- Sends messages to Ollama running on your own PC.
-- Keeps the first version simple: no account, password, or paid API key required.
+- Chat with a locally hosted Ollama model.
+- Keep conversation context while the program is running.
+- Use `/help`, `/reset`, and `/exit` commands.
+- Configure the model with the `OLLAMA_MODEL` environment variable.
+- Configure the Ollama endpoint with `OLLAMA_URL`.
+- No cloud account, paid API key, or third-party Python package is required.
 
 ## Requirements
 
-1. Windows 10 or 11.
-2. Python 3.10 or newer.
-3. [Ollama for Windows](https://ollama.com/download).
+- Windows 10 or 11 (other platforms may work).
+- Python 3.10 or newer.
+- [Ollama](https://ollama.com/download).
 
-## Set it up
+## Install and run
 
-1. Install and open Ollama.
-2. Open PowerShell.
-3. Download a model (this example uses a small model):
+1. Install and start Ollama.
+2. Open PowerShell and download a model:
 
    ```powershell
    ollama pull qwen2.5:3b
    ```
 
-4. Download or clone this repository, then open PowerShell in its folder.
-5. Run the assistant:
+3. Clone or download this repository and open PowerShell in its folder.
+4. Start the assistant:
 
    ```powershell
    python app.py
    ```
 
-If Ollama is using a different model, set the model name before starting:
+To use another model:
 
 ```powershell
 $env:OLLAMA_MODEL="your-model-name"
 python app.py
 ```
 
-## Commands inside the assistant
+If Ollama uses a different local address:
 
-- Type a message and press Enter to chat.
-- Type `/reset` to clear the conversation.
-- Type `/exit` to quit.
+```powershell
+$env:OLLAMA_URL="http://localhost:11434/api/chat"
+python app.py
+```
+
+## Commands
+
+| Command | Action |
+| --- | --- |
+| `/help` | Show available commands |
+| `/reset` | Clear the current conversation |
+| `/exit` or `/quit` | Exit the assistant |
+
+## Run tests
+
+The test suite uses Python's built-in `unittest` library. Ollama does not need to be running to execute the tests.
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs these tests automatically on pushes to `main` and pull requests.
 
 ## Privacy and safety
 
-The app talks to the Ollama service on your own computer at `http://localhost:11434`. Your messages are sent to that local service. This starter project does not include cloud accounts, passwords, or API keys.
+DiegoCan2 sends prompts to the Ollama service configured by `OLLAMA_URL`. With the default configuration, that service runs on your own computer at `localhost`. If you change the endpoint, your messages will be sent to that endpoint.
 
-Never commit passwords, private tokens, or API keys to GitHub.
+This starter app does not ask for passwords or API keys. Never commit credentials, private tokens, or personal data to GitHub. See [SECURITY.md](SECURITY.md).
 
-## Next ideas
+## Contributing
 
-- Add voice input and spoken responses.
-- Build a simple desktop interface.
-- Add optional user accounts only if the app later needs them.
+Bug reports, documentation improvements, and tested code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## Project status
+
+DiegoCan2 is an early-stage project. Features and documentation are still developing. Please report issues with clear reproduction steps.
