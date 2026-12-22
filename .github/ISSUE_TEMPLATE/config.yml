@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Read the README
+    url: https://github.com/diegothebest300-source/diegocan2#readme
+    about: Check setup instructions and known project details before opening an issue.
