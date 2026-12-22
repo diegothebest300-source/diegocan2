@@ -4,6 +4,7 @@ All notable changes to DiegoCan2 are documented here.
 
 ## Unreleased
 
+- Improved installer preflight checks: installation now stops with clear guidance when Python 3.10 or newer is unavailable.
 - Added a Windows CI check that parses the PowerShell installer, catching installer syntax errors before changes are merged.
 - Added a Setup help button with first-run Ollama installation and model-download steps; startup connection checks now avoid interrupting users with pop-up warnings.
 - Added a confirmation-protected option to delete a selected saved conversation from the desktop app.
