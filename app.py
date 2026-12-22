@@ -60,7 +60,7 @@ def _valid_messages(value):
         if not isinstance(item, dict):
             continue
         role, content = item.get("role"), item.get("content")
-        if role in {"user", "assistant"} and isinstance(content, str):
+        if isinstance(role, str) and role in {"user", "assistant"} and isinstance(content, str):
             cleaned.append({"role": role, "content": content})
     return cleaned
 
@@ -71,7 +71,7 @@ def load_history(path=HISTORY_FILE):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return []
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeError, json.JSONDecodeError):
         return []
     if not isinstance(data, list):
         return []
