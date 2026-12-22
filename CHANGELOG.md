@@ -4,6 +4,7 @@ All notable changes to DiegoCan2 are documented here.
 
 ## Unreleased
 
+- Added a Setup help button with first-run Ollama installation and model-download steps; startup connection checks now avoid interrupting users with pop-up warnings.
 - Added a confirmation-protected option to delete a selected saved conversation from the desktop app.
 - Added tests for saved conversation deletion, including invalid indexes.
 - Restore a message in the desktop input when Ollama fails, and keep the visible transcript consistent with the actual conversation context.
