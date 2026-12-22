@@ -48,6 +48,8 @@ def main():
     model_picker.pack(side="left", padx=(5, 6))
     refresh_button = ttk.Button(top, text="Refresh models")
     refresh_button.pack(side="left")
+    copy_button = ttk.Button(top, text="Copy last reply", state="disabled")
+    copy_button.pack(side="right", padx=(8, 0))
     ttk.Button(top, text="Export chat", command=lambda: export_chat()).pack(side="right", padx=(8, 0))
     status = ttk.Label(top, text="Ready")
     status.pack(side="right")
@@ -113,6 +115,23 @@ def main():
         transcript.configure(state="disabled")
         transcript.see("end")
 
+    def update_copy_button():
+        has_reply = any(item.get("role") == "assistant" for item in messages)
+        copy_button.configure(state="normal" if has_reply else "disabled")
+
+    def copy_last_reply():
+        answer = next(
+            (item.get("content", "") for item in reversed(messages)
+             if item.get("role") == "assistant"),
+            "",
+        )
+        if not answer:
+            status.configure(text="No reply to copy")
+            return
+        root.clipboard_clear()
+        root.clipboard_append(answer)
+        status.configure(text="Last reply copied")
+
     def refresh_history():
         chat_list.delete(0, "end")
         for index, item in enumerate(history):
@@ -128,6 +147,7 @@ def main():
                 add_message("You", item.get("content", ""))
             elif item.get("role") == "assistant":
                 add_message("DiegoCan2", item.get("content", ""))
+        update_copy_button()
 
     def export_chat():
         from tkinter import filedialog
@@ -189,6 +209,7 @@ def main():
 
         messages.append({"role": "assistant", "content": answer})
         add_message("DiegoCan2", answer)
+        update_copy_button()
         saved_messages = messages[1:]
         first_user_message = next(
             (item["content"][:80] for item in saved_messages if item["role"] == "user"),
@@ -241,6 +262,7 @@ def main():
 
     send_button.configure(command=send_message)
     refresh_button.configure(command=refresh_models)
+    copy_button.configure(command=copy_last_reply)
     entry.bind("<Control-Return>", send_message)
     chat_list.bind("<<ListboxSelect>>", load_selected)
     refresh_history()
