@@ -17,6 +17,7 @@ Local AI tools can be confusing when you're getting started. DiegoCan2 aims to m
 - Keep conversation context while the program is running.
 - Automatically save up to 20 conversations locally between runs.
 - Browse saved chats in the desktop app or with `/history`; reopen terminal chats with `/load NUMBER`.
+- Copy the latest assistant reply to your clipboard with one click.
 - Export desktop conversations as portable Markdown files.
 - Start a fresh chat with the New Chat button or `/new` / `/reset`.
 - Configure the model with the `OLLAMA_MODEL` environment variable.
@@ -76,7 +77,7 @@ py gui.py
 
 ## Desktop app
 
-The Windows installer checks for Python, copies the app into your local Programs folder, and creates Desktop and Start Menu shortcuts. It does not silently download AI models or install software. If Ollama is missing, it opens the official Ollama download page. The desktop window includes a message area, Send button, saved-chat list, New Chat button, and Export chat option. Use **Refresh models** to find models already installed in Ollama, then select one from the model list before sending a message. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
+The Windows installer checks for Python, copies the app into your local Programs folder, and creates Desktop and Start Menu shortcuts. It does not silently download AI models or install software. If Ollama is missing, it opens the official Ollama download page. The desktop window includes a message area, Send button, saved-chat list, New Chat button, Copy last reply, and Export chat options. Use **Refresh models** to find models already installed in Ollama, then select one from the model list before sending a message. Exported Markdown files can be opened in any text editor. Press Ctrl+Enter to send a message. The interface uses Python's built-in Tkinter library, so no extra Python package is required.
 
 ## Terminal commands
 
