@@ -99,6 +99,27 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(len(loaded), 1)
             self.assertEqual([m["role"] for m in loaded[0]["messages"]], ["user", "assistant"])
 
+    def test_unhashable_message_roles_are_ignored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "history.json"
+            path.write_text(json.dumps([
+                {"preview": "Bad role", "messages": [
+                    {"role": ["user"], "content": "This should be ignored"},
+                    {"role": "user", "content": "Keep this"},
+                ]}
+            ]), encoding="utf-8")
+            loaded = app.load_history(path)
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0]["messages"], [
+                {"role": "user", "content": "Keep this"}
+            ])
+
+    def test_invalid_utf8_history_returns_empty_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "history.json"
+            path.write_bytes(b"\\xff\\xfe\\xfa")
+            self.assertEqual(app.load_history(path), [])
+
     def test_export_conversation_writes_markdown(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "chat.md"
