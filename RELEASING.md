@@ -15,6 +15,9 @@ Use this checklist before publishing a numbered DiegoCan2 release.
 
 ## Publishing
 
+- [ ] For a Windows executable, run the **Windows desktop build** workflow from the Actions page and inspect the generated ZIP. The workflow also publishes the EXE and ZIP when a version tag is pushed.
+- [ ] Test the EXE and ZIP on a clean Windows computer with Ollama installed separately before calling the package verified.
+
 1. Choose a version number using semantic versioning (for example, `0.1.0` for an initial preview).
 2. Create a Git tag such as `v0.1.0`.
 3. Create a GitHub Release from that tag.
