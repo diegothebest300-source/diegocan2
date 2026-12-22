@@ -65,6 +65,8 @@ def main():
     model_picker.pack(side="left", padx=(5, 6))
     refresh_button = ttk.Button(top, text="Refresh models")
     refresh_button.pack(side="left")
+    setup_button = ttk.Button(top, text="Setup help")
+    setup_button.pack(side="left", padx=(6, 0))
     copy_button = ttk.Button(top, text="Copy last reply", state="disabled")
     copy_button.pack(side="right", padx=(8, 0))
     ttk.Button(top, text="Export chat", command=lambda: export_chat()).pack(side="right", padx=(8, 0))
@@ -88,7 +90,21 @@ def main():
     send_button = ttk.Button(compose, text="Send")
     send_button.grid(row=0, column=1, padx=(8, 0), sticky="ns")
 
-    def refresh_models():
+    def show_setup_help():
+        messagebox.showinfo(
+            "Get DiegoCan2 ready",
+            "DiegoCan2 needs Ollama and at least one downloaded model.\n\n"
+            "1. Install Ollama from https://ollama.com/download\n"
+            "2. Open Ollama and let it run in the background.\n"
+            "3. Open PowerShell and run:\n\n"
+            "   ollama pull qwen2.5:3b\n\n"
+            "4. Return here and click Refresh models.\n"
+            "5. Choose your model and send a message.\n\n"
+            "To check installed models, run: ollama list\n"
+            "No paid API key is required. Model downloads use disk space.",
+        )
+
+    def refresh_models(show_errors=False):
         refresh_button.configure(state="disabled")
         status.configure(text="Checking Ollama…")
 
@@ -97,27 +113,33 @@ def main():
                 models = app.list_ollama_models()
                 post_to_ui(lambda: finish_model_refresh(models=models))
             except Exception as error:
-                post_to_ui(lambda error=error: finish_model_refresh(error=str(error)))
+                post_to_ui(
+                    lambda error=error: finish_model_refresh(
+                        error=str(error), show_errors=show_errors
+                    )
+                )
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def finish_model_refresh(models=None, error=None):
+    def finish_model_refresh(models=None, error=None, show_errors=False):
         refresh_button.configure(state="normal")
         if error:
             status.configure(text="Ollama unavailable")
-            messagebox.showwarning(
-                "Couldn't load models",
-                "DiegoCan2 couldn't get the installed models from Ollama. "
-                "Make sure Ollama is running, then try Refresh models again.\n\n" + error,
-            )
+            if show_errors:
+                messagebox.showwarning(
+                    "Couldn't load models",
+                    "DiegoCan2 couldn't get the installed models from Ollama. "
+                    "Open Setup help for first-time instructions, then try again.\n\n" + error,
+                )
             return
         if not models:
             model_picker.configure(values=[])
             status.configure(text="No models installed")
-            messagebox.showinfo(
-                "No Ollama models found",
-                "Install a model in Ollama, then click Refresh models.",
-            )
+            if show_errors:
+                messagebox.showinfo(
+                    "No Ollama models found",
+                    "Open Setup help for instructions to download your first model.",
+                )
             return
         model_picker.configure(values=models)
         if model_var.get() not in models:
@@ -319,7 +341,8 @@ def main():
         return "break"
 
     send_button.configure(command=send_message)
-    refresh_button.configure(command=refresh_models)
+    refresh_button.configure(command=lambda: refresh_models(show_errors=True))
+    setup_button.configure(command=show_setup_help)
     copy_button.configure(command=copy_last_reply)
     entry.bind("<Control-Return>", send_message)
     chat_list.bind("<<ListboxSelect>>", load_selected)
