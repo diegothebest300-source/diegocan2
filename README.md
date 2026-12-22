@@ -83,8 +83,12 @@ This starter app does not ask for passwords or API keys. Never commit credential
 
 ## Contributing
 
-Bug reports, documentation improvements, and tested code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Bug reports, documentation improvements, and tested code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. GitHub also provides templates for [bug reports](https://github.com/diegothebest300-source/diegocan2/issues/new?template=bug_report.md), [feature requests](https://github.com/diegothebest300-source/diegocan2/issues/new?template=feature_request.md), and pull requests.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for a record of project changes.
 
 ## Project status
 
-DiegoCan2 is an early-stage project. Features and documentation are still developing. Please report issues with clear reproduction steps.
+DiegoCan2 is an early-stage project and does not yet have a numbered public release. The desktop app still needs hands-on testing on Windows 10 and 11. Please report issues with clear reproduction steps.
